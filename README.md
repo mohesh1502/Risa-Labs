@@ -198,6 +198,33 @@ invented pass counts.
 7. Toggle **Auto / Desktop / Mobile** and **System / Light / Dark** in the header; both persist
    across a reload.
 
+## Deployment
+
+**Live demo**: https://growthos.onrender.com *(update this link after your first deploy — see
+below)*
+
+Deployed on [Render](https://render.com) as a standard web service (not serverless — the SQLite
+file needs a long-running process with a writable filesystem, which Vercel-style serverless
+functions don't provide). Config is in `render.yaml`:
+
+```bash
+git push origin main                 # already done
+# then in the Render dashboard:
+# New -> Blueprint -> connect this repo -> it reads render.yaml automatically
+# Set the secrets it prompts for: at least one of GEMINI_API_KEY / GROQ_API_KEY / ANTHROPIC_API_KEY
+```
+
+On first boot, `scripts/ensure-setup.ts` detects the empty database and automatically runs
+`db:reset` + `import` + `seed:2027` using the workbook bundled at `seed-data/Attendee
+Dataset.xlsx` (the import script also checks the original `../assignment/...` path first, for
+local development where that sibling folder exists). Every later boot leaves an already-initialised
+database untouched.
+
+**This deploy is on Render's free tier, which has no persistent disk** — see
+`docs/LIMITATIONS.md` → "Deployment (free-tier hosting)" for exactly what that means for data
+durability, and how to upgrade to a paid plan with a real disk if you need writes to survive a
+redeploy.
+
 ## Known limitations
 
 See `docs/LIMITATIONS.md` for the full list. Headlines: no college/age/satisfaction/queue-time

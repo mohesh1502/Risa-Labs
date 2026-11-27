@@ -65,6 +65,27 @@
   output as data (never as instructions) is the primary defense; the scanner is a visible
   secondary signal for a human reviewer.
 
+## Deployment (free-tier hosting)
+
+- The hosted demo runs on Render's **free** web-service plan, which does not support an attached
+  persistent disk. The SQLite file therefore lives on the container's own filesystem
+  (`render.yaml`), not a durable volume.
+- Data written while the service is running — tasks, approvals, sandbox edits, budget transfers —
+  survives normal sleep/wake cycles (the free tier suspends the process after 15 minutes of
+  inactivity and resumes the *same* container on the next request), but is **wiped whenever Render
+  provisions a new container instance**: every code redeploy, and any infrastructure-triggered
+  restart.
+- `scripts/ensure-setup.ts` detects an empty/missing database on boot and automatically re-runs
+  `db:reset` + `import` + `seed:2027`, so the service always comes back up in the same clean,
+  correct, reproducible state described throughout this README — it just does not carry live edits
+  forward across a redeploy on this tier.
+- This is a hosting-tier limitation, not a product one: the local/`npm run dev` and `npm run build
+  && npm run start` paths, and any deployment with a real persistent disk or a hosted database,
+  retain writes exactly as designed and tested in `tests/mutations.test.ts`.
+- To get genuine cross-redeploy persistence on Render: upgrade the service to the Starter plan or
+  above, attach a disk at `/var/data`, and set `GROWTHOS_DB=/var/data/growthos.db` — `render.yaml`
+  documents the exact change needed.
+
 ## Product scope, by design
 
 - Real QR-scanning hardware, real outbound messaging, live maps and live queue estimates are

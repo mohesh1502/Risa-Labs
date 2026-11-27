@@ -1,0 +1,49 @@
+# Render Blueprint for GrowthOS - FREE TIER, no persistent disk.
+#
+# Render's free web-service plan does not support an attached disk, so the
+# SQLite file lives on the container's own ephemeral filesystem instead of
+# /var/data. Data written while the service is running (tasks, approvals,
+# sandbox edits) survives normal sleep/wake cycles (the free tier suspends the
+# process after 15 minutes of inactivity and resumes the SAME container on the
+# next request), but is WIPED whenever Render provisions a new container
+# instance - every code redeploy, and any infra-triggered restart. `ensure-
+# setup` (scripts/ensure-setup.ts) detects the empty disk and automatically
+# re-runs db:reset + import + seed:2027 on that next boot, so the demo always
+# comes back up in a clean, correct, reproducible state - it just won't carry
+# forward live edits across a redeploy. See docs/LIMITATIONS.md.
+#
+# To get real persistence later: upgrade this service's plan to Starter or
+# above in the Render dashboard and add a `disk:` block mounting /var/data,
+# then set GROWTHOS_DB=/var/data/growthos.db.
+#
+# Usage: https://dashboard.render.com/blueprints -> New Blueprint Instance,
+# point it at this repo. Render will prompt for the `sync: false` secrets below.
+services:
+  - type: web
+    name: growthos
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm run deploy:start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 24.14.0
+      - key: GROWTHOS_DB
+        value: data/growthos.db
+      - key: AI_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODEL
+        value: claude-opus-5

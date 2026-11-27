@@ -25,7 +25,17 @@ import { WS } from '../src/lib/workspaces.js';
 import { istIso, naiveExcelDateToIstMs, istDateStr, startOfDayMs } from '../src/lib/time.js';
 
 const IMPORTER_VERSION = '1.0.0';
-const DEFAULT_SOURCE = '../assignment/Datasets/Attendee Dataset.xlsx';
+/**
+ * Two candidate locations, in order of preference:
+ *  - the original assignment folder one level above the project (local dev, as supplied)
+ *  - a bundled copy inside the repo (`seed-data/`), used on a fresh clone / deployment that
+ *    does not have the sibling `assignment/` folder - e.g. Render, or anyone else checking out
+ *    just this repository.
+ */
+const DEFAULT_SOURCES = [
+  '../assignment/Datasets/Attendee Dataset.xlsx',
+  'seed-data/Attendee Dataset.xlsx',
+];
 
 type Cell = string | number | boolean | Date | null;
 type Rec = Record<string, Cell>;
@@ -149,13 +159,24 @@ function dedupeById(rows: Rec[], idField: string): DedupeResult {
 
 // --------------------------------------------------------------------------
 
-function main() {
+function resolveSourcePath(): string {
   const argPath = process.argv[2];
-  const rel = argPath ?? process.env.SOURCE_WORKBOOK ?? DEFAULT_SOURCE;
-  const file = resolve(projectRoot(), rel);
+  const explicit = argPath ?? process.env.SOURCE_WORKBOOK;
+  if (explicit) return resolve(projectRoot(), explicit);
+  for (const candidate of DEFAULT_SOURCES) {
+    const file = resolve(projectRoot(), candidate);
+    if (existsSync(file)) return file;
+  }
+  // Nothing found - return the first candidate so the error message is informative.
+  return resolve(projectRoot(), DEFAULT_SOURCES[0]);
+}
+
+function main() {
+  const file = resolveSourcePath();
   if (!existsSync(file)) {
     console.error(`[import] source workbook not found: ${file}`);
-    console.error('[import] pass a path: npm run import -- "../assignment/Datasets/Attendee Dataset.xlsx"');
+    console.error('[import] pass a path: npm run import -- "seed-data/Attendee Dataset.xlsx"');
+    console.error(`[import] tried: ${DEFAULT_SOURCES.join(', ')}`);
     process.exit(1);
   }
   if (!isInitialised()) {
