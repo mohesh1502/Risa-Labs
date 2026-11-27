@@ -1,0 +1,149 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Semantic colour tokens. Light is defined on bare :root so there is always a
+ * complete palette; dark is redefined under both the system preference (guarded
+ * so an explicit light choice wins) and the explicit [data-theme="dark"].
+ */
+:root {
+  --c-bg: 248 249 251;
+  --c-surface: 255 255 255;
+  --c-surface2: 243 244 247;
+  --c-line: 225 228 234;
+  --c-fg: 18 22 31;
+  --c-muted: 88 96 112;
+  --c-faint: 134 142 158;
+  --c-accent: 79 70 229;
+  --c-accent-fg: 255 255 255;
+  --c-ok: 13 128 85;
+  --c-warn: 161 98 7;
+  --c-bad: 190 42 42;
+  --c-info: 29 93 171;
+
+  --chart-1: 79 70 229;
+  --chart-2: 13 148 136;
+  --chart-3: 217 119 6;
+  --chart-4: 190 42 92;
+  --chart-5: 71 85 105;
+  --chart-6: 109 40 217;
+  --chart-7: 2 132 199;
+
+  --grid: 225 228 234;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --c-bg: 12 14 19;
+    --c-surface: 20 23 31;
+    --c-surface2: 28 32 42;
+    --c-line: 44 50 63;
+    --c-fg: 232 235 241;
+    --c-muted: 158 166 182;
+    --c-faint: 116 124 140;
+    --c-accent: 129 124 255;
+    --c-accent-fg: 12 14 19;
+    --c-ok: 52 199 123;
+    --c-warn: 234 179 8;
+    --c-bad: 248 113 113;
+    --c-info: 96 165 250;
+
+    --chart-1: 129 124 255;
+    --chart-2: 45 212 191;
+    --chart-3: 251 191 36;
+    --chart-4: 244 114 182;
+    --chart-5: 148 163 184;
+    --chart-6: 167 139 250;
+    --chart-7: 56 189 248;
+
+    --grid: 44 50 63;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --c-bg: 12 14 19;
+  --c-surface: 20 23 31;
+  --c-surface2: 28 32 42;
+  --c-line: 44 50 63;
+  --c-fg: 232 235 241;
+  --c-muted: 158 166 182;
+  --c-faint: 116 124 140;
+  --c-accent: 129 124 255;
+  --c-accent-fg: 12 14 19;
+  --c-ok: 52 199 123;
+  --c-warn: 234 179 8;
+  --c-bad: 248 113 113;
+  --c-info: 96 165 250;
+
+  --chart-1: 129 124 255;
+  --chart-2: 45 212 191;
+  --chart-3: 251 191 36;
+  --chart-4: 244 114 182;
+  --chart-5: 148 163 184;
+  --chart-6: 167 139 250;
+  --chart-7: 56 189 248;
+
+  --grid: 44 50 63;
+  color-scheme: dark;
+}
+
+* { border-color: rgb(var(--c-line)); }
+
+html, body {
+  background: rgb(var(--c-bg));
+  color: rgb(var(--c-fg));
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Visible, consistent focus for keyboard users. */
+:focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection { background: rgb(var(--c-accent) / 0.25); }
+
+/* Scrollbars that do not fight the theme. */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-line));
+  border-radius: 6px;
+  border: 2px solid rgb(var(--c-bg));
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--c-faint)); }
+
+/* Tabular figures everywhere a number is compared vertically. */
+.nums { font-variant-numeric: tabular-nums; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;
+}
+
+/* Recharts: make axes and grid follow the theme. */
+.recharts-cartesian-axis-tick text { fill: rgb(var(--c-muted)); font-size: 11px; }
+.recharts-cartesian-grid line { stroke: rgb(var(--grid)); }
+.recharts-legend-item-text { color: rgb(var(--c-muted)) !important; font-size: 12px; }
+.recharts-surface { overflow: visible; }
+
+@keyframes go-fade-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.animate-in { animation: go-fade-in 140ms ease-out; }
+
+@keyframes go-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.animate-pulse-soft { animation: go-pulse 1.4s ease-in-out infinite; }
+
+/* Print: drop the chrome so a dashboard screenshot is usable in a doc. */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+}

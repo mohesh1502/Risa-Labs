@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+.env
+.env.local
+*.log
+coverage/
+.vitest/
+*.tsbuildinfo

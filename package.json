@@ -1,0 +1,40 @@
+{
+  "name": "growthos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GrowthOS - growth operating system for CampusFest Chennai 2027 (RISA Labs Growth APM assignment, Challenge A)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "tsx scripts/reset-db.ts",
+    "import": "tsx scripts/import-source.ts",
+    "seed:2027": "tsx scripts/seed-2027.ts",
+    "setup": "npm run db:reset && npm run import && npm run seed:2027",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "ai:eval": "tsx scripts/ai-eval.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "next": "^15.5.4",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "recharts": "^2.15.4",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "autoprefixer": "^10.4.21",
+    "exceljs": "^4.4.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
